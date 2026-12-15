@@ -96,7 +96,7 @@ svg [data-a]{cursor:pointer}
     <rect x="332" y="70" width="8" height="30" fill="#64748b"/>
     <rect x="338" y="60" width="100" height="180" fill="#1f2937" stroke="#475569"/>
     <g id="inner" style="display:none">
-      <text x="388" y="72" font-size="8" fill="#94a3b8" text-anchor="middle">FUSES – tap a red one to replace</text>
+      <text x="388" y="72" font-size="6" fill="#94a3b8" text-anchor="middle">FUSES – tap a red one to replace</text>
       <g id="fzs"></g>
       <rect x="346" y="120" width="84" height="24" fill="#334155"/><text x="388" y="136" font-size="10" fill="#e2e8f0" text-anchor="middle">PLC + relays</text>
     </g>
@@ -125,7 +125,7 @@ svg [data-a]{cursor:pointer}
     <text id="plArtistCredit" x="200" y="238" font-size="12" font-weight="bold" fill="#e5e7eb" text-anchor="middle" style="display:none">ARTWORK BY RICHARD W. CUMMINGS</text>
   </svg>
   <div id="pls" style="font-size:.85rem;line-height:1.4"></div>
-  <small>Load plastic with the ram lowered, heat the plates, then pump the jack until the plates touch and build pressure. The melt spreads by squeeze flow: faster with more pressure and heat, and it stalls if it cools before filling the sheet. When it fills the sheet and cools below the demold temperature, the finished piece appears. Material and sheet-size numbers are placeholders (see <code>M</code> in the script).</small>
+  <small>Load plastic with the ram lowered, heat the plates, then pump the jack until the plates touch and build pressure. The melt spreads by squeeze flow: faster with more pressure and heat, and it stalls if it cools before filling the sheet. When it fills the sheet and cools below the demold temperature, the finished piece appears. </small>
 </div>
 
 
@@ -193,7 +193,7 @@ svg [data-a]{cursor:pointer}
   <div class="row">
     <button data-a="stk" id="stk" style="background:#7c2d12">Fault: stuck heater relay (section 1A)</button>
   </div>
-  <small>The vent fan has its own OFF / AUTO / ON switch on the HMI. In AUTO it starts above 30 °C, and it keeps running during an E-stop. The jack is manual, so the HMI only reads pressure. The first 8 pumps just close the gap between the plates (0 psi); after contact each pump adds 1 psi. Open the release valve to lower the ram slowly (pressure drops first, then the plate), and close it at any time to stop. Above 5 psi a warning shows; above 15 psi the E-stop trips (you can keep pumping to test it). The E-stop also trips on over-temperature, the E-stop button, or the cabinet door opening. It cuts heater power, and the alarm clears by itself once the cause is gone (door closed, button released, pressure and temperature normal). Press START again to resume heating.</small>
+  <small>The vent fan has its own OFF / AUTO / ON switch on the HMI. In AUTO it starts above 30 °C, and it keeps running during an E-stop until it drops back below 30 °C. The jack is manual, so the HMI only reads pressure. The first 8 pumps just close the gap between the plates (0 psi); after contact each pump adds 1 psi. Open the release valve to lower the ram slowly (pressure drops first, then the plate), and close it at any time to stop. Above 5 psi a warning shows; above 15 psi the E-stop trips (you can keep pumping to test it). The E-stop also trips on over-temperature, the E-stop button, or the cabinet door opening. It cuts heater power, and the alarm clears by itself once the cause is gone (door closed, button released, pressure and temperature normal). Press START again to resume heating.</small>
 </div></div>
 </div>
 
@@ -2524,7 +2524,12 @@ C.qrUrl='';   // QR target: put your final GitHub Pages URL here, or leave blank
 const ZN=['1A','2A','1B','2B'];            // 0 top left, 1 top right, 2 bottom left, 3 bottom right
 // which sections each heater feeds: [section, share]. Center heaters (1A-3, 1B-2) straddle two sections.
 const HW=[[[0,1]],[[0,1]],[[0,.5],[1,.5]],[[1,1]],[[1,1]],[[2,1]],[[2,.5],[3,.5]],[[3,1]]];
-const hid=h=>h<5?'1A-'+(h+1):'1B-'+(h-4);
+const hid = h => {
+  if (h < 3) return `1A-${h + 1}`;
+  if (h < 5) return `2A-${h - 2}`;
+  if (h < 7) return `1B-${h - 4}`;
+  return `2B-${h - 6}`;
+};
 
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
