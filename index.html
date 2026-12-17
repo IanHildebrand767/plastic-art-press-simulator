@@ -2505,7 +2505,8 @@ var qrcode = function() {
 // ---- Editable constants (placeholders: replace with your real press values) ----
 const C={amb:22,spMin:100,spMax:500,over:520,
   pWarn:5,pTrip:15,pCap:25,pScale:20,stroke:.125,bleedRate:3,lowerRate:.1, // bleedRate psi/s and lowerRate ram travel/s while the release valve is open; stroke = share of ram travel per pump before the plates touch (8 pumps),   // psi: warning above 5, E-stop above 15
-  cap:6000,    // J/K thermal mass per section (quarter plate)
+  capTop:9250, // J/K thermal mass per top-plate section (5 heaters): reaches 200 C in ~20 min at full power
+  capBot:6480, // J/K thermal mass per bottom-plate section (3 heaters): reaches 200 C in ~25 min (slightly slower)
   hw:600,      // W per heater
   loss:1.2,fanLoss:.2,fanOn:30,kp:.05,ki:.001,
   lifeHrs:4,   // hours of full-power heating per heater (shortened for demo)
@@ -2571,7 +2572,7 @@ function tick(){
       z.d=clamp(C.kp*e+C.ki*z.I,0,1);
     } else {z.d=0;z.I=0}
     const loss=C.loss+(S.fan?C.fanLoss:0);
-    z.T+=(z.d*live*C.hw-loss*(z.T-C.amb))/C.cap*dt;
+    z.T+=(z.d*live*C.hw-loss*(z.T-C.amb))/(i<2?C.capTop:C.capBot)*dt;
   });
   S.h.forEach((H,h)=>{
     if(!H.fuse) return;
